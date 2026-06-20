@@ -4,11 +4,12 @@ import Taro, { usePullDownRefresh } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import { useAppContext } from '@/store/AppContext';
-import { handoverRecords, getStatusText, getStatusColor } from '@/data/handoverMock';
+import { getStatusText, getStatusColor } from '@/data/handoverMock';
 import { getProbeById } from '@/data/probeMock';
 import StatusBadge from '@/components/StatusBadge';
-import { HandoverRecord } from '@/types';
+import { HandoverRecord, BindingError } from '@/types';
 import { generateOrderNo, generateSealNo, formatDateTime } from '@/utils/formatter';
+import { validateBindings } from '@/utils/validator';
 
 type TabType = 'pending' | 'history';
 
@@ -18,7 +19,8 @@ const HandoverPage: React.FC = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [generatedRecord, setGeneratedRecord] = useState<HandoverRecord | null>(null);
   const [expandPoints, setExpandPoints] = useState(true);
-  const [historyList, setHistoryList] = useState<HandoverRecord[]>(handoverRecords);
+  const [validationErrors, setValidationErrors] = useState<BindingError[]>([]);
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   useEffect(() => {
     if (state.bindings.length === 0 && activeTab === 'pending') {
@@ -31,7 +33,7 @@ const HandoverPage: React.FC = () => {
   }, [activeTab]);
 
   usePullDownRefresh(() => {
-    setHistoryList([...handoverRecords]);
+    dispatch({ type: 'SET_HANDOVER_RECORDS', payload: [...state.handoverRecords] });
     Taro.stopPullDownRefresh();
   });
 
@@ -78,6 +80,31 @@ const HandoverPage: React.FC = () => {
       return;
     }
 
+    const validationResult = validateBindings(layoutPoints, probes, bindings, currentGoods);
+    if (!validationResult.valid) {
+      setValidationErrors(validationResult.errors);
+      setShowValidationErrors(true);
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+
+      const missingCount = validationResult.errors.filter(e => e.type === 'missing').length;
+      const offlineCount = validationResult.errors.filter(e => e.type === 'offline').length;
+      const lowBatteryCount = validationResult.errors.filter(e => e.type === 'low-battery').length;
+
+      let errorMsg = '存在以下问题，无法生成交接单：\n';
+      if (missingCount > 0) errorMsg += `• ${missingCount} 个关键点位未绑定探头\n`;
+      if (offlineCount > 0) errorMsg += `• ${offlineCount} 个探头离线\n`;
+      if (lowBatteryCount > 0) errorMsg += `• ${lowBatteryCount} 个探头电量过低\n`;
+
+      Taro.showModal({
+        title: '校验不通过',
+        content: errorMsg,
+        showCancel: false,
+        confirmColor: '#F53F3F',
+        confirmText: '查看详情'
+      });
+      return;
+    }
+
     const record: HandoverRecord = {
       id: `record-${Date.now()}`,
       orderNo: generateOrderNo(),
@@ -99,6 +126,8 @@ const HandoverPage: React.FC = () => {
 
     setGeneratedRecord(record);
     setShowPreview(true);
+    setShowValidationErrors(false);
+    setValidationErrors([]);
     dispatch({ type: 'SET_CURRENT_RECORD', payload: record });
     console.log('[HandoverPage] Record generated:', record.orderNo);
   };
@@ -115,7 +144,7 @@ const HandoverPage: React.FC = () => {
       }
     };
 
-    setHistoryList([updatedRecord, ...historyList]);
+    dispatch({ type: 'ADD_HANDOVER_RECORD', payload: updatedRecord });
     setShowPreview(false);
 
     Taro.showModal({
@@ -168,6 +197,26 @@ const HandoverPage: React.FC = () => {
     Taro.navigateTo({
       url: `/pages/layout-detail/index?id=${record.id}`
     });
+  };
+
+  const getErrorTypeLabel = (type: string): string => {
+    const map: Record<string, string> = {
+      duplicate: '重复绑定',
+      missing: '点位缺失',
+      'low-battery': '低电量',
+      offline: '离线'
+    };
+    return map[type] || '错误';
+  };
+
+  const getErrorTypeColor = (type: string): string => {
+    const map: Record<string, string> = {
+      duplicate: '#FF7D00',
+      missing: '#F53F3F',
+      'low-battery': '#FF7D00',
+      offline: '#86909C'
+    };
+    return map[type] || '#86909C';
   };
 
   const canGenerate = state.currentVehicle && state.currentGoods && state.bindings.length > 0;
@@ -343,17 +392,68 @@ const HandoverPage: React.FC = () => {
                 </View>
               </View>
             )}
+
+            {showValidationErrors && validationErrors.length > 0 && (
+              <View className={styles.validationErrorsSection}>
+                <View className={styles.validationErrorsCard}>
+                  <View className={styles.errorsHeader}>
+                    <Text className={styles.errorsIcon}>⚠️</Text>
+                    <Text className={styles.errorsTitle}>
+                      校验不通过（{validationErrors.length}项问题）
+                    </Text>
+                  </View>
+                  <View className={styles.errorsList}>
+                    {validationErrors.map((error, index) => {
+                      const point = error.pointId
+                        ? state.layoutPoints.find(p => p.id === error.pointId)
+                        : null;
+                      const probe = error.probeId
+                        ? state.probes.find(p => p.id === error.probeId)
+                        : null;
+                      return (
+                        <View key={index} className={styles.errorItem}>
+                          <View
+                            className={styles.errorTypeBadge}
+                            style={{ backgroundColor: `${getErrorTypeColor(error.type)}20}`, color: getErrorTypeColor(error.type)}
+                          >
+                            <Text className={styles.errorTypeText}>{getErrorTypeLabel(error.type)}</Text>
+                          </View>
+                          <Text className={styles.errorMessage}>{error.message}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                  <View className={styles.errorsActions}>
+                    <Button
+                      className={styles.errorsFixBtn}
+                      onClick={() => {
+                        setShowValidationErrors(false);
+                        Taro.switchTab({ url: '/pages/probe/index' });
+                      }}
+                    >
+                      <Text className={styles.btnText}>去修复</Text>
+                    </Button>
+                    <Button
+                      className={styles.errorsCloseBtn}
+                      onClick={() => setShowValidationErrors(false)}
+                    >
+                      <Text className={styles.btnText}>关闭</Text>
+                    </Button>
+                  </View>
+                </View>
+              </View>
+            )}
           </>
         ) : (
           <View className={styles.historySection}>
-            {historyList.length === 0 ? (
+            {state.handoverRecords.length === 0 ? (
               <View className={styles.emptyState}>
                 <Text className={styles.emptyIcon}>📋</Text>
                 <Text className={styles.emptyText}>暂无历史记录</Text>
                 <Text className={styles.emptyHint}>完成交接后记录将显示在这里</Text>
               </View>
             ) : (
-              historyList.map(record => (
+              state.handoverRecords.map(record => (
                 <View
                   key={record.id}
                   className={classnames(styles.historyCard, styles[record.status])}

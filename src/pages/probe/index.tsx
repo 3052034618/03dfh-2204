@@ -17,6 +17,7 @@ const ProbePage: React.FC = () => {
   const [showPointOptions, setShowPointOptions] = useState(false);
   const [scannedProbe, setScannedProbe] = useState<Probe | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const [bindingError, setBindingError] = useState<string | null>(null);
 
   useEffect(() => {
     if (state.layoutPoints.length === 0) {
@@ -125,18 +126,28 @@ const ProbePage: React.FC = () => {
   const handlePointSelect = (pointId: string) => {
     const isBound = state.bindings.some(b => b.pointId === pointId);
     if (isBound) {
-      Taro.showModal({
-        title: '点位已绑定',
-        content: '该点位已绑定探头，是否重新绑定？',
-        confirmText: '重新绑定',
-        confirmColor: '#1E88E5'
-      }).then(res => {
-        if (res.confirm) {
-          setSelectedPoint(pointId);
-        }
-      });
+      const point = state.layoutPoints.find(p => p.id === pointId);
+      const existingBinding = state.bindings.find(b => b.pointId === pointId);
+      const existingProbe = existingBinding ? state.probes.find(p => p.id === existingBinding.probeId) : null;
+      setBindingError(
+        `❌ 点位【${point?.name || pointId}】已绑定探头【${existingProbe?.code || '未知'}】，请先解绑后再操作`
+      );
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
       return;
     }
+
+    const isProbeBound = scannedProbe && state.bindings.some(b => b.probeId === scannedProbe.id);
+    if (isProbeBound && scannedProbe) {
+      const existingBinding = state.bindings.find(b => b.probeId === scannedProbe.id);
+      const existingPoint = existingBinding ? state.layoutPoints.find(p => p.id === existingBinding.pointId) : null;
+      setBindingError(
+        `❌ 探头【${scannedProbe.code}】已绑定到点位【${existingPoint?.name || '未知'}】，请先解绑后再操作`
+      );
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+      return;
+    }
+
+    setBindingError(null);
     setSelectedPoint(pointId);
     setShowPointOptions(false);
   };
@@ -151,26 +162,60 @@ const ProbePage: React.FC = () => {
       return;
     }
 
-    const existingBinding = state.bindings.find(
-      b => b.probeId === scannedProbe.id || b.pointId === selectedPoint
+    const existingPointBinding = state.bindings.find(
+      b => b.pointId === selectedPoint
+    );
+    const existingProbeBinding = state.bindings.find(
+      b => b.probeId === scannedProbe.id
     );
 
-    if (existingBinding) {
-      const point = state.layoutPoints.find(p => p.id === existingBinding.pointId);
-      const probe = getProbeById(existingBinding.probeId);
+    if (existingPointBinding) {
+      const point = state.layoutPoints.find(p => p.id === existingPointBinding.pointId);
+      const probe = getProbeById(existingPointBinding.probeId);
+      setBindingError(
+        `❌ 点位【${point?.name || selectedPoint}】已绑定探头【${probe?.code || '未知'}】，请先解绑后再操作`
+      );
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+      return;
+    }
+
+    if (existingProbeBinding) {
+      const point = state.layoutPoints.find(p => p.id === existingProbeBinding.pointId);
+      setBindingError(
+        `❌ 探头【${scannedProbe.code}】已绑定到点位【${point?.name || '未知'}】，请先解绑后再操作`
+      );
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+      return;
+    }
+
+    if (scannedProbe.status === 'offline') {
+      setBindingError(
+        `❌ 探头【${scannedProbe.code}】当前离线，请检查设备或更换探头`
+      );
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+      return;
+    }
+
+    if (scannedProbe.battery < 20) {
+      setBindingError(
+        `⚠️ 探头【${scannedProbe.code}】电量过低（${scannedProbe.battery}%），建议更换探头`
+      );
       Taro.showModal({
-        title: '绑定冲突',
-        content: `探头【${probe?.code}】已绑定到【${point?.name}】，是否覆盖？`,
-        confirmText: '覆盖绑定',
+        title: '电量警告',
+        content: `探头【${scannedProbe.code}】电量仅 ${scannedProbe.battery}%，可能无法支持全程运输，是否继续？`,
+        confirmText: '继续绑定',
+        cancelText: '更换探头',
         confirmColor: '#FF7D00'
       }).then(res => {
         if (res.confirm) {
+          setBindingError(null);
           doBind();
         }
       });
       return;
     }
 
+    setBindingError(null);
     doBind();
   };
 
@@ -311,6 +356,38 @@ const ProbePage: React.FC = () => {
             </View>
           </View>
         </View>
+
+        {bindingError && (
+          <View className={styles.bindingErrorSection}>
+            <View className={styles.bindingErrorCard}>
+              <View className={styles.errorHeader}>
+                <Text className={styles.errorIcon}>🚨</Text>
+                <Text className={styles.errorTitle}>绑定冲突</Text>
+              </View>
+              <Text className={styles.errorMessage}>{bindingError}</Text>
+              <View className={styles.errorActions}>
+                <Button
+                  className={classnames(styles.actionBtn, styles.secondary)}
+                  onClick={() => {
+                    setBindingError(null);
+                    setScannedProbe(null);
+                    setSelectedPoint(null);
+                  }}
+                >
+                  <Text className={styles.btnText}>重新扫描</Text>
+                </Button>
+                <Button
+                  className={classnames(styles.actionBtn, styles.primary)}
+                  onClick={() => {
+                    setBindingError(null);
+                  }}
+                >
+                  <Text className={styles.btnText}>我知道了</Text>
+                </Button>
+              </View>
+            </View>
+          </View>
+        )}
 
         {scannedProbe && (
           <View className={styles.pointSelector}>

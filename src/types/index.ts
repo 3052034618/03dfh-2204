@@ -101,6 +101,7 @@ export interface AppState {
   vehicleInfo: VehicleInfo;
   currentRecord: HandoverRecord | null;
   bindingErrors: BindingError[];
+  handoverRecords: HandoverRecord[];
 }
 
 export interface BindingError {

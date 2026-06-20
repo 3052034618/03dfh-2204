@@ -12,6 +12,7 @@ import {
   BindingError
 } from '@/types';
 import { validateBindings } from '@/utils/validator';
+import { handoverRecords as initialHandoverRecords } from '@/data/handoverMock';
 
 type AppAction =
   | { type: 'SET_VEHICLE'; payload: VehicleType | null }
@@ -29,6 +30,8 @@ type AppAction =
   | { type: 'SET_CURRENT_RECORD'; payload: HandoverRecord | null }
   | { type: 'VALIDATE_BINDINGS' }
   | { type: 'CLEAR_ERRORS' }
+  | { type: 'ADD_HANDOVER_RECORD'; payload: HandoverRecord }
+  | { type: 'SET_HANDOVER_RECORDS'; payload: HandoverRecord[] }
   | { type: 'RESET_STATE' };
 
 const initialState: AppState = {
@@ -45,7 +48,8 @@ const initialState: AppState = {
     sealNumber: ''
   },
   currentRecord: null,
-  bindingErrors: []
+  bindingErrors: [],
+  handoverRecords: initialHandoverRecords
 };
 
 const appReducer = (state: AppState, action: AppAction): AppState => {
@@ -99,41 +103,34 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
     }
 
     case 'ADD_BINDING': {
-      const existingBinding = state.bindings.find(
-        b => b.probeId === action.payload.probeId || b.pointId === action.payload.pointId
+      const existingPointBinding = state.bindings.find(
+        b => b.pointId === action.payload.pointId
+      );
+      const existingProbeBinding = state.bindings.find(
+        b => b.probeId === action.payload.probeId
       );
 
-      let newBindings = [...state.bindings];
-      let newPoints = [...state.layoutPoints];
-      let newProbes = [...state.probes];
-
-      if (existingBinding) {
-        newBindings = newBindings.filter(
-          b => b.probeId !== action.payload.probeId && b.pointId !== action.payload.pointId
-        );
-        newPoints = newPoints.map(p => {
-          if (p.id === existingBinding.pointId) {
-            return { ...p, probeId: undefined, verified: false };
-          }
-          return p;
-        });
-        newProbes = newProbes.map(p => {
-          if (p.id === existingBinding.probeId) {
-            return { ...p, boundPointId: undefined };
-          }
-          return p;
-        });
+      if (existingPointBinding || existingProbeBinding) {
+        return state;
       }
 
-      newBindings.push(action.payload);
-      newPoints = newPoints.map(p =>
+      const newBindings = [...state.bindings, action.payload];
+      const newPoints = state.layoutPoints.map(p =>
         p.id === action.payload.pointId ? { ...p, probeId: action.payload.probeId, verified: true } : p
       );
-      newProbes = newProbes.map(p =>
+      const newProbes = state.probes.map(p =>
         p.id === action.payload.probeId ? { ...p, boundPointId: action.payload.pointId } : p
       );
 
-      return { ...state, bindings: newBindings, layoutPoints: newPoints, probes: newProbes };
+      const validationResult = validateBindings(newPoints, newProbes, newBindings, state.currentGoods);
+
+      return {
+        ...state,
+        bindings: newBindings,
+        layoutPoints: newPoints,
+        probes: newProbes,
+        bindingErrors: validationResult.errors
+      };
     }
 
     case 'REMOVE_BINDING': {
@@ -168,6 +165,20 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
     case 'CLEAR_ERRORS':
       return { ...state, bindingErrors: [] };
 
+    case 'ADD_HANDOVER_RECORD': {
+      return {
+        ...state,
+        handoverRecords: [action.payload, ...state.handoverRecords]
+      };
+    }
+
+    case 'SET_HANDOVER_RECORDS': {
+      return {
+        ...state,
+        handoverRecords: action.payload
+      };
+    }
+
     case 'RESET_STATE':
       return {
         ...initialState,
@@ -176,7 +187,8 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
           driverName: '',
           route: '',
           sealNumber: ''
-        }
+        },
+        handoverRecords: state.handoverRecords
       };
 
     default:

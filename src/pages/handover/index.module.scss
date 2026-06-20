@@ -672,3 +672,103 @@
     }
   }
 }
+
+.validationErrorsSection {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-lg;
+
+  .validationErrorsCard {
+    background-color: rgba(245, 63, 63, 0.08);
+    border: 2rpx solid rgba(245, 63, 63, 0.3);
+    border-radius: $radius-lg;
+    padding: $spacing-lg;
+    animation: shake 0.5s ease-in-out;
+
+    .errorsHeader {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      margin-bottom: $spacing-md;
+
+      .errorsIcon {
+        font-size: 36rpx;
+      }
+
+      .errorsTitle {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-bold;
+        color: $color-error;
+      }
+    }
+
+    .errorsList {
+      max-height: 400rpx;
+      overflow-y: auto;
+      margin-bottom: $spacing-md;
+
+      .errorItem {
+        display: flex;
+        align-items: flex-start;
+        gap: $spacing-sm;
+        padding: $spacing-md 0;
+        border-bottom: 1rpx solid rgba(245, 63, 63, 0.1);
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        .errorTypeBadge {
+          flex-shrink: 0;
+          padding: 4rpx 12rpx;
+          border-radius: $radius-xs;
+          font-size: 20rpx;
+          font-weight: $font-weight-medium;
+        }
+
+        .errorMessage {
+          flex: 1;
+          font-size: $font-size-sm;
+          color: $color-text-primary;
+          line-height: 1.5;
+        }
+      }
+    }
+
+    .errorsActions {
+      display: flex;
+      gap: $spacing-md;
+
+      .errorsFixBtn,
+      .errorsCloseBtn {
+        flex: 1;
+        height: 72rpx;
+        border-radius: $radius-button;
+        @include button-reset;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+        transition: all $transition-fast;
+
+        &:active {
+          opacity: 0.9;
+        }
+      }
+
+      .errorsFixBtn {
+        background: $color-primary-gradient;
+        color: #fff;
+      }
+
+      .errorsCloseBtn {
+        background-color: $color-bg-card;
+        border: 2rpx solid $color-border;
+        color: $color-text-secondary;
+      }
+    }
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-8rpx); }
+  20%, 40%, 60%, 80% { transform: translateX(8rpx); }
+}

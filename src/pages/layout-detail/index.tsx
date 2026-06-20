@@ -4,7 +4,7 @@ import Taro from '@tarojs/taro';
 import styles from './index.module.scss';
 import { useAppContext } from '../../store/AppContext';
 import { HandoverRecord, ProbeBinding, LayoutPoint } from '../../types';
-import { formatDateTime, formatTemperature, formatBattery, formatSignal } from '../../utils/formatter';
+import { formatDateTime, formatTemp, formatBattery, formatSignal } from '../../utils/formatter';
 
 const LayoutDetail: React.FC = () => {
   const { state } = useAppContext();
@@ -22,12 +22,15 @@ const LayoutDetail: React.FC = () => {
         setRecord(found);
         setBindings(found.bindings);
         setPoints(found.points);
+        console.log('[LayoutDetail] Record found:', found.orderNo);
+      } else {
+        console.warn('[LayoutDetail] Record not found for id:', recordId);
       }
     }
   }, [state.handoverRecords]);
 
-  const getTempZoneStyle = (code: string) => {
-    switch (code) {
+  const getTempZoneStyle = (type: string) => {
+    switch (type) {
       case 'frozen': return { className: 'frozen', icon: '❄️' };
       case 'cold': return { className: 'cold', icon: '🧊' };
       case 'cool': return { className: 'cool', icon: '🌿' };
@@ -39,7 +42,7 @@ const LayoutDetail: React.FC = () => {
   const getProbeForPoint = (pointId: string) => {
     const binding = bindings.find(b => b.pointId === pointId);
     if (!binding) return null;
-    return state.probes.find(p => p.id === binding.probeId);
+    return record?.probes.find(p => p.id === binding.probeId);
   };
 
   const handleShare = () => {
@@ -66,7 +69,7 @@ const LayoutDetail: React.FC = () => {
         <View className={styles.placeholder}>
           <Text className={styles.emoji}>📋</Text>
           <Text className={styles.title}>暂无布控详情</Text>
-          <Text className={styles.desc}>请先完成布控操作，\n或从历史记录中选择查看</Text>
+          <Text className={styles.desc}>请先完成布控操作，或从历史记录中选择查看</Text>
           <View className={styles.btn} onClick={handleBack}>
             <Text>←</Text>
             <Text>返回</Text>
@@ -76,7 +79,7 @@ const LayoutDetail: React.FC = () => {
     );
   }
 
-  const tempStyle = getTempZoneStyle(record.tempZone.code);
+  const tempStyle = getTempZoneStyle(record.tempZone.type);
   const boundPoints = points.filter(p => p.selected);
 
   return (
@@ -85,16 +88,16 @@ const LayoutDetail: React.FC = () => {
         <Text className={styles.orderNo}>{record.orderNo}</Text>
         <View className={styles.statusRow}>
           <Text className={styles.status}>已发车</Text>
-          <Text className={styles.time}>{formatDateTime(record.createdAt)}</Text>
+          <Text className={styles.time}>{formatDateTime(record.createTime)}</Text>
         </View>
         <View className={styles.infoGrid}>
           <View className={styles.infoItem}>
             <Text className={styles.label}>车牌号</Text>
-            <Text className={styles.value}>{record.vehicleInfo.plateNo}</Text>
+            <Text className={styles.value}>{record.vehicleInfo.plateNumber}</Text>
           </View>
           <View className={styles.infoItem}>
             <Text className={styles.label}>司机</Text>
-            <Text className={styles.value}>{record.vehicleInfo.driver}</Text>
+            <Text className={styles.value}>{record.vehicleInfo.driverName}</Text>
           </View>
           <View className={styles.infoItem}>
             <Text className={styles.label}>线路</Text>
@@ -102,7 +105,7 @@ const LayoutDetail: React.FC = () => {
           </View>
           <View className={styles.infoItem}>
             <Text className={styles.label}>封签号</Text>
-            <Text className={styles.value}>{record.sealNo}</Text>
+            <Text className={styles.value}>{record.vehicleInfo.sealNumber}</Text>
           </View>
         </View>
       </View>
@@ -116,7 +119,9 @@ const LayoutDetail: React.FC = () => {
             </View>
             <View className={styles.tempInfoText}>
               <Text className={styles.name}>{record.tempZone.name}</Text>
-              <Text className={styles.range}>{record.tempZone.range}</Text>
+              <Text className={styles.range}>
+                {record.tempZone.minTemp}~{record.tempZone.maxTemp}℃
+              </Text>
             </View>
           </View>
         </View>
@@ -172,14 +177,14 @@ const LayoutDetail: React.FC = () => {
               const probe = getProbeForPoint(point.id);
               return (
                 <View key={point.id} className={styles.pointItem}>
-                  <View className={`${styles.pointIcon} ${point.recommended ? styles.recommended : ''}`}>
+                  <View className={`${styles.pointIcon} ${point.isRecommended ? styles.recommended : ''}`}>
                     <Text>✓</Text>
                   </View>
                   <View className={styles.pointInfo}>
                     <View className={styles.pointName}>
                       <Text>{point.name}</Text>
-                      {point.recommended && <Text className={styles.tag}>推荐</Text>}
-                      {point.required && <Text className={styles.tag} style={{ backgroundColor: '#ffebee', color: '#f53f3f' }}>关键</Text>}
+                      {point.isRecommended && <Text className={styles.tag}>推荐</Text>}
+                      {point.isRequired && <Text className={styles.tag} style={{ backgroundColor: '#ffebee', color: '#f53f3f' }}>关键</Text>}
                     </View>
                     <View className={styles.probeInfo}>
                       {probe ? (
@@ -194,7 +199,7 @@ const LayoutDetail: React.FC = () => {
                   </View>
                   {probe && (
                     <View className={styles.probeStatus}>
-                      <Text className={styles.temp}>{formatTemperature(probe.lastTemp)}</Text>
+                      <Text className={styles.temp}>{formatTemp(probe.lastTemp)}</Text>
                       <Text className={styles.signal}>{formatSignal(probe.signal)}</Text>
                     </View>
                   )}
