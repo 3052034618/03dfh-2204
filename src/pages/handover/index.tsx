@@ -39,6 +39,12 @@ const HandoverPage: React.FC = () => {
   const selectedPoints = state.layoutPoints.filter(p => p.selected);
   const boundPoints = selectedPoints.filter(p => p.probeId);
 
+  const getProbeForPoint = (pointId: string) => {
+    const binding = state.bindings.find(b => b.pointId === pointId);
+    if (!binding) return null;
+    return state.probes.find(p => p.id === binding.probeId) || null;
+  };
+
   const handleInputChange = (field: keyof typeof state.vehicleInfo, value: string) => {
     dispatch({ type: 'SET_VEHICLE_INFO', payload: { [field]: value } });
     console.log('[HandoverPage] Vehicle info updated:', field, value);
@@ -81,31 +87,33 @@ const HandoverPage: React.FC = () => {
 
     const validationResult = validateBindings(layoutPoints, probes, bindings, currentGoods);
     if (!validationResult.valid) {
-      setValidationErrors(validationResult.errors);
-      setShowValidationErrors(true);
-      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
-
       const sortedErrors = [...validationResult.errors].sort((a, b) => {
         const priority = { missing: 0, offline: 1, 'low-battery': 2, duplicate: 3 };
         return (priority[a.type] ?? 9) - (priority[b.type] ?? 9);
       });
 
-      const displayErrors = sortedErrors.slice(0, 5);
-      let errorMsg = `共发现 ${validationResult.errors.length} 项问题，无法生成交接单：\n\n`;
-      displayErrors.forEach((err, idx) => {
-        const typeLabel = getErrorTypeLabel(err.type);
-        errorMsg += `${idx + 1}. [${typeLabel}] ${err.message}\n`;
-      });
-      if (sortedErrors.length > 5) {
-        errorMsg += `\n...还有 ${sortedErrors.length - 5} 项问题，请查看下方详情`;
-      }
+      setValidationErrors(sortedErrors);
+      setShowValidationErrors(true);
+      Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
+
+      const missingCount = sortedErrors.filter(e => e.type === 'missing').length;
+      const offlineCount = sortedErrors.filter(e => e.type === 'offline').length;
+      const lowBatteryCount = sortedErrors.filter(e => e.type === 'low-battery').length;
+      const duplicateCount = sortedErrors.filter(e => e.type === 'duplicate').length;
+
+      let summaryMsg = `共发现 ${sortedErrors.length} 项问题，无法生成交接单：\n\n`;
+      if (missingCount > 0) summaryMsg += `• 点位缺失：${missingCount} 项\n`;
+      if (offlineCount > 0) summaryMsg += `• 探头离线：${offlineCount} 项\n`;
+      if (lowBatteryCount > 0) summaryMsg += `• 低电量：${lowBatteryCount} 项\n`;
+      if (duplicateCount > 0) summaryMsg += `• 重复绑定：${duplicateCount} 项\n`;
+      summaryMsg += `\n下方红色清单列出了所有问题，请逐项处理后再生成。`;
 
       Taro.showModal({
         title: '校验不通过',
-        content: errorMsg,
+        content: summaryMsg,
         showCancel: false,
         confirmColor: '#F53F3F',
-        confirmText: '我知道了'
+        confirmText: '查看问题清单'
       });
       return;
     }
@@ -369,7 +377,7 @@ const HandoverPage: React.FC = () => {
                   {expandPoints && (
                     <View className={styles.pointsList}>
                       {boundPoints.map((point, index) => {
-                        const probe = point.probeId ? getProbeById(point.probeId) : null;
+                        const probe = getProbeForPoint(point.id);
                         return (
                           <View key={point.id} className={styles.pointRow}>
                             <View className={styles.pointIndex}>
