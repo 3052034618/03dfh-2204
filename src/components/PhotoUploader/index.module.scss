@@ -1,0 +1,158 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.pointName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.statusBadge {
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+
+  &.verified {
+    background-color: rgba(0, 180, 42, 0.1);
+
+    .statusText {
+      color: $color-success;
+    }
+  }
+
+  &.pending {
+    background-color: rgba(255, 125, 0, 0.1);
+
+    .statusText {
+      color: $color-warning;
+    }
+  }
+}
+
+.statusText {
+  font-size: 22rpx;
+  font-weight: $font-weight-medium;
+}
+
+.description {
+  margin-bottom: $spacing-md;
+}
+
+.descText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.photoArea {
+  margin-bottom: $spacing-lg;
+}
+
+.photoWrapper {
+  position: relative;
+  width: 100%;
+  height: 400rpx;
+  border-radius: $radius-md;
+  overflow: hidden;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+}
+
+.removeBtn {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  width: 56rpx;
+  height: 56rpx;
+  background-color: rgba(245, 63, 63, 0.9);
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+
+  &:active {
+    opacity: 0.8;
+  }
+
+  .removeText {
+    font-size: 36rpx;
+    color: #fff;
+    line-height: 1;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.placeholder {
+  width: 100%;
+  height: 400rpx;
+  border: 2rpx dashed $color-border;
+  border-radius: $radius-md;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+  background-color: $color-bg-page;
+  transition: all $transition-fast;
+
+  &:active {
+    border-color: $color-primary;
+    background-color: rgba(30, 136, 229, 0.05);
+  }
+}
+
+.placeholderIcon {
+  font-size: 80rpx;
+  opacity: 0.5;
+}
+
+.placeholderText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.cameraBtn {
+  @include button-reset;
+  width: 100%;
+  height: $button-height-lg;
+  background: $color-primary-gradient;
+  border-radius: $radius-button;
+  transition: all $transition-fast;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+
+  &.retakeBtn {
+    background: $color-bg-hover;
+    border: 2rpx solid $color-border;
+
+    .btnText {
+      color: $color-text-secondary;
+    }
+  }
+
+  .btnText {
+    font-size: $font-size-md;
+    color: #fff;
+    font-weight: $font-weight-medium;
+  }
+}

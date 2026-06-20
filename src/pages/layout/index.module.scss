@@ -1,0 +1,388 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #E3F2FD 0%, $color-bg-page 200rpx);
+  padding-bottom: 140rpx;
+}
+
+.header {
+  padding: $spacing-lg $page-padding $spacing-md;
+
+  .title {
+    font-size: $font-size-xxl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    margin-bottom: 8rpx;
+  }
+
+  .subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}
+
+.selectionSection {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-lg;
+}
+
+.sectionTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+
+  .required {
+    color: $color-error;
+    margin-left: 4rpx;
+  }
+}
+
+.cardRow {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+  flex-wrap: wrap;
+}
+
+.selectCard {
+  flex: 1;
+  min-width: 300rpx;
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  border: 3rpx solid transparent;
+  box-shadow: $shadow-card;
+  transition: all $transition-fast;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &.selected {
+    border-color: $color-primary;
+    background: linear-gradient(135deg, rgba(30, 136, 229, 0.08) 0%, rgba(21, 101, 192, 0.05) 100%);
+  }
+
+  .cardName {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: 4rpx;
+  }
+
+  .cardDesc {
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+  }
+
+  .cardSize {
+    font-size: $font-size-xs;
+    color: $color-primary;
+    margin-top: 8rpx;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.tempZoneDisplay {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .tempLabel {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
+
+  .tempValue {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+
+    .tempBadge {
+      padding: 8rpx 20rpx;
+      border-radius: $radius-round;
+      font-size: $font-size-md;
+      font-weight: $font-weight-semibold;
+      color: #fff;
+    }
+
+    .tempRange {
+      font-size: $font-size-sm;
+      color: $color-text-primary;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+.diagramSection {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-lg;
+}
+
+.pointListSection {
+  padding: 0 $page-padding;
+}
+
+.pointListItem {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  .checkbox {
+    width: 48rpx;
+    height: 48rpx;
+    border-radius: $radius-round;
+    border: 3rpx solid $color-border;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all $transition-fast;
+
+    &.checked {
+      background-color: $color-success;
+      border-color: $color-success;
+
+      .checkIcon {
+        color: #fff;
+        font-size: 28rpx;
+        font-weight: $font-weight-bold;
+      }
+    }
+
+    &.required {
+      border-color: $color-error;
+      animation: pulse-border 1.5s ease-in-out infinite;
+    }
+  }
+
+  .pointInfo {
+    flex: 1;
+    min-width: 0;
+
+    .pointName {
+      font-size: $font-size-md;
+      font-weight: $font-weight-semibold;
+      color: $color-text-primary;
+      margin-bottom: 4rpx;
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+
+      .requiredTag {
+        font-size: 20rpx;
+        color: $color-error;
+        background-color: rgba(245, 63, 63, 0.1);
+        padding: 2rpx 8rpx;
+        border-radius: $radius-xs;
+      }
+
+      .recommendTag {
+        font-size: 20rpx;
+        color: $color-warning;
+        background-color: rgba(255, 125, 0, 0.1);
+        padding: 2rpx 8rpx;
+        border-radius: $radius-xs;
+      }
+    }
+
+    .pointDesc {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      @include text-ellipsis;
+    }
+  }
+
+  .photoStatus {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+
+    .photoBtn {
+      padding: 12rpx 20rpx;
+      border-radius: $radius-button;
+      @include button-reset;
+      background: $color-primary-gradient;
+      height: 64rpx;
+      min-width: 120rpx;
+      transition: all $transition-fast;
+
+      &:active {
+        opacity: 0.9;
+        transform: scale(0.96);
+      }
+
+      .btnText {
+        font-size: $font-size-sm;
+        color: #fff;
+        font-weight: $font-weight-medium;
+      }
+
+      &.photoTaken {
+        background: $color-success;
+
+        .btnText {
+          color: #fff;
+        }
+      }
+    }
+  }
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: $color-bg-card;
+  padding: $spacing-md $page-padding;
+  padding-bottom: calc(env(safe-area-inset-bottom) + #{$spacing-md});
+  box-shadow: $shadow-float;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+
+  .progressInfo {
+    .progressText {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+      margin-bottom: 4rpx;
+    }
+
+    .progressNumbers {
+      font-size: $font-size-md;
+      font-weight: $font-weight-semibold;
+      color: $color-text-primary;
+
+      .selected {
+        color: $color-success;
+      }
+
+      .required {
+        color: $color-error;
+      }
+
+      .photo {
+        color: $color-primary;
+      }
+    }
+  }
+
+  .nextBtn {
+    height: 80rpx;
+    padding: 0 $spacing-xl;
+    border-radius: $radius-button;
+    @include button-reset;
+    background: $color-primary-gradient;
+    transition: all $transition-fast;
+
+    &:active {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+
+    &.disabled {
+      background: $color-border;
+
+      .btnText {
+        color: $color-text-disabled;
+      }
+    }
+
+    .btnText {
+      font-size: $font-size-md;
+      color: #fff;
+      font-weight: $font-weight-semibold;
+    }
+  }
+}
+
+.photoModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+
+  .modalContent {
+    width: 100%;
+    background-color: $color-bg-card;
+    border-radius: $radius-xl $radius-xl 0 0;
+    padding: $spacing-lg $page-padding;
+    padding-bottom: calc(env(safe-area-inset-bottom) + #{$spacing-lg});
+    max-height: 80vh;
+    overflow-y: auto;
+
+    .modalHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: $spacing-lg;
+
+      .modalTitle {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        color: $color-text-primary;
+      }
+
+      .closeBtn {
+        width: 56rpx;
+        height: 56rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: $radius-round;
+        background-color: $color-bg-hover;
+
+        .closeText {
+          font-size: 36rpx;
+          color: $color-text-secondary;
+          line-height: 1;
+        }
+      }
+    }
+  }
+}
+
+.emptyState {
+  padding: $spacing-xl $page-padding;
+  text-align: center;
+
+  .emptyIcon {
+    font-size: 100rpx;
+    opacity: 0.3;
+    margin-bottom: $spacing-md;
+  }
+
+  .emptyText {
+    font-size: $font-size-md;
+    color: $color-text-tertiary;
+  }
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    border-color: $color-error;
+  }
+  50% {
+    border-color: rgba(245, 63, 63, 0.4);
+  }
+}

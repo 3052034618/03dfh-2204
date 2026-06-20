@@ -1,0 +1,167 @@
+@use '@/styles/variables.scss' as *;
+
+.card {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+  border: 2rpx solid transparent;
+  transition: all $transition-fast;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.probeCode {
+  flex: 1;
+}
+
+.codeText {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  font-family: 'Courier New', monospace;
+}
+
+.statusGrid {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+  padding: $spacing-md;
+  background-color: $color-bg-page;
+  border-radius: $radius-md;
+}
+
+.statusItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  align-items: center;
+}
+
+.statusLabel {
+  .labelText {
+    font-size: 22rpx;
+    color: $color-text-tertiary;
+  }
+}
+
+.statusValue {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+
+  .valueText {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.batteryBar {
+  width: 60rpx;
+  height: 16rpx;
+  background-color: $color-border;
+  border-radius: $radius-xs;
+  overflow: hidden;
+
+  .batteryFill {
+    height: 100%;
+    border-radius: $radius-xs;
+    transition: width $transition-base;
+  }
+}
+
+.batteryText {
+  font-size: 24rpx;
+  font-weight: $font-weight-semibold;
+}
+
+.signalText {
+  font-size: $font-size-md;
+  letter-spacing: 2rpx;
+}
+
+.signalLabel {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+}
+
+.boundInfo {
+  display: flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+  background-color: rgba(0, 180, 42, 0.08);
+  border-radius: $radius-sm;
+  margin-bottom: $spacing-md;
+}
+
+.boundLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.boundValue {
+  font-size: $font-size-sm;
+  color: $color-success;
+  font-weight: $font-weight-medium;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: $spacing-sm;
+  border-top: 1rpx solid $color-divider;
+}
+
+.updateTime {
+  font-size: 22rpx;
+  color: $color-text-tertiary;
+}
+
+.actions {
+  display: flex;
+  gap: $spacing-sm;
+}
+
+.actionBtn {
+  padding: 12rpx 24rpx;
+  border-radius: $radius-button;
+  @include button-reset;
+  transition: all $transition-fast;
+
+  &:active {
+    opacity: 0.85;
+    transform: scale(0.96);
+  }
+
+  &.bindBtn {
+    background: $color-primary-gradient;
+
+    .actionText {
+      color: #fff;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  &.removeBtn {
+    background-color: $color-bg-hover;
+    border: 2rpx solid $color-border;
+
+    .actionText {
+      color: $color-text-secondary;
+      font-size: $font-size-sm;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+// ============================================
+// 主题配色变量（冷链探头布控系统）
+// ============================================
+
+// 品牌主题色：冷链蓝，专业可靠
+$color-primary: #1E88E5;
+$color-primary-light: #42A5F5;
+$color-primary-dark: #1565C0;
+$color-primary-gradient: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%);
+
+// 功能色
+$color-success: #00B42A;
+$color-warning: #FF7D00;
+$color-error: #F53F3F;
+$color-info: #1E88E5;
+
+// 温区标识色
+$color-temp-cold: #1E88E5;      // 低温区 -18℃以下
+$color-temp-cool: #00ACC1;      // 中温区 0~10℃
+$color-temp-normal: #8BC34A;    // 常温区 10~25℃
+$color-temp-frozen: #7B1FA2;    // 深冻区 -30℃以下
+
+// 状态色
+$color-status-online: #00B42A;
+$color-status-offline: #C9CDD4;
+$color-status-low-battery: #FF7D00;
+$color-status-error: #F53F3F;
+
+// 背景色
+$color-bg-page: #F5F7FA;
+$color-bg-card: #ffffff;
+$color-bg-hover: #F2F3F5;
+$color-bg-tag: #E8F3FF;
+
+// 文本色
+$color-text-primary: #1D2129;
+$color-text-secondary: #4E5969;
+$color-text-tertiary: #86909C;
+$color-text-disabled: #C9CDD4;
+$color-text-white: #ffffff;
+
+// 边框色
+$color-border: #E5E6EB;
+$color-divider: #F2F3F5;
+
+// 业务专用色
+$color-vehicle-border: #90CAF9;
+$color-point-normal: #1E88E5;
+$color-point-selected: #00B42A;
+$color-point-missing: #F53F3F;
+$color-point-recommended: #FF7D00;

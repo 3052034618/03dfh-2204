@@ -1,0 +1,186 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.vehicleInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.vehicleName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.vehicleSize {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.tempZoneBadge {
+  padding: 8rpx 16rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid;
+}
+
+.tempZoneText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.diagramWrapper {
+  width: 100%;
+}
+
+.diagram {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: $spacing-md 0;
+}
+
+.truckHead {
+  width: 80rpx;
+  height: 200rpx;
+  background: linear-gradient(135deg, #78909C 0%, #546E7A 100%);
+  border-radius: $radius-md 0 0 $radius-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.truckHeadText {
+  font-size: 22rpx;
+  color: #fff;
+  writing-mode: vertical-lr;
+  font-weight: $font-weight-medium;
+}
+
+.cargoBox {
+  flex: 1;
+  height: 240rpx;
+  background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);
+  border: 4rpx solid $color-vehicle-border;
+  border-radius: 0 $radius-md $radius-md 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cargoInner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.gridLines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.gridLine {
+  position: absolute;
+  background-color: rgba(144, 202, 249, 0.3);
+
+  &.hLine {
+    width: 100%;
+    height: 1rpx;
+  }
+
+  &.vLine {
+    width: 1rpx;
+    height: 100%;
+  }
+}
+
+.ventMarker {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  background-color: rgba(30, 136, 229, 0.8);
+  padding: 4rpx 8rpx;
+  border-radius: $radius-xs;
+}
+
+.ventText {
+  font-size: 18rpx;
+  color: #fff;
+  font-weight: $font-weight-medium;
+}
+
+.doorMarker {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  background-color: rgba(255, 125, 0, 0.8);
+  padding: 4rpx 8rpx;
+  border-radius: $radius-xs;
+}
+
+.doorText {
+  font-size: 18rpx;
+  color: #fff;
+  font-weight: $font-weight-medium;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+  margin-top: $spacing-lg;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legendDot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: $radius-round;
+  border: 3rpx solid #fff;
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.15);
+
+  &.legendRequired {
+    background-color: $color-point-missing;
+  }
+
+  &.legendRecommended {
+    background-color: $color-point-recommended;
+  }
+
+  &.legendSelected {
+    background-color: $color-point-selected;
+  }
+
+  &.legendBound {
+    background-color: $color-success;
+  }
+}
+
+.legendText {
+  font-size: 22rpx;
+  color: $color-text-secondary;
+}

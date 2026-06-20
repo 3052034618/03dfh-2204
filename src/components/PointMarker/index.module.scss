@@ -1,0 +1,105 @@
+@use '@/styles/variables.scss' as *;
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .markerDot {
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: $radius-round;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4rpx solid #fff;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+    transition: all $transition-fast;
+
+    .markerNumber {
+      font-size: 24rpx;
+      font-weight: $font-weight-bold;
+      color: #fff;
+    }
+  }
+
+  .markerLabel {
+    margin-top: 8rpx;
+    background-color: rgba(0, 0, 0, 0.7);
+    padding: 4rpx 12rpx;
+    border-radius: $radius-sm;
+    max-width: 160rpx;
+
+    .labelText {
+      font-size: 20rpx;
+      color: #fff;
+      white-space: nowrap;
+      @include text-ellipsis;
+    }
+  }
+
+  .probeIndicator {
+    margin-top: 4rpx;
+    background-color: $color-success;
+    padding: 2rpx 8rpx;
+    border-radius: $radius-xs;
+
+    .probeText {
+      font-size: 18rpx;
+      color: #fff;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  &.normal {
+    .markerDot {
+      background-color: $color-point-normal;
+      opacity: 0.6;
+    }
+  }
+
+  &.recommended {
+    .markerDot {
+      background-color: $color-point-recommended;
+    }
+  }
+
+  &.required {
+    .markerDot {
+      background-color: $color-point-missing;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+  }
+
+  &.selected {
+    .markerDot {
+      background-color: $color-point-selected;
+      transform: scale(1.1);
+    }
+  }
+
+  &.bound {
+    .markerDot {
+      background-color: $color-success;
+      transform: scale(1.1);
+    }
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
