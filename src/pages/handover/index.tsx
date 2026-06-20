@@ -4,8 +4,7 @@ import Taro, { usePullDownRefresh } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import { useAppContext } from '@/store/AppContext';
-import { getStatusText, getStatusColor } from '@/data/handoverMock';
-import { getProbeById } from '@/data/probeMock';
+import { getStatusText } from '@/data/handoverMock';
 import StatusBadge from '@/components/StatusBadge';
 import { HandoverRecord, BindingError } from '@/types';
 import { generateOrderNo, generateSealNo, formatDateTime } from '@/utils/formatter';
@@ -86,21 +85,27 @@ const HandoverPage: React.FC = () => {
       setShowValidationErrors(true);
       Taro.vibrateShort({ type: 'heavy' }).catch(() => {});
 
-      const missingCount = validationResult.errors.filter(e => e.type === 'missing').length;
-      const offlineCount = validationResult.errors.filter(e => e.type === 'offline').length;
-      const lowBatteryCount = validationResult.errors.filter(e => e.type === 'low-battery').length;
+      const sortedErrors = [...validationResult.errors].sort((a, b) => {
+        const priority = { missing: 0, offline: 1, 'low-battery': 2, duplicate: 3 };
+        return (priority[a.type] ?? 9) - (priority[b.type] ?? 9);
+      });
 
-      let errorMsg = '存在以下问题，无法生成交接单：\n';
-      if (missingCount > 0) errorMsg += `• ${missingCount} 个关键点位未绑定探头\n`;
-      if (offlineCount > 0) errorMsg += `• ${offlineCount} 个探头离线\n`;
-      if (lowBatteryCount > 0) errorMsg += `• ${lowBatteryCount} 个探头电量过低\n`;
+      const displayErrors = sortedErrors.slice(0, 5);
+      let errorMsg = `共发现 ${validationResult.errors.length} 项问题，无法生成交接单：\n\n`;
+      displayErrors.forEach((err, idx) => {
+        const typeLabel = getErrorTypeLabel(err.type);
+        errorMsg += `${idx + 1}. [${typeLabel}] ${err.message}\n`;
+      });
+      if (sortedErrors.length > 5) {
+        errorMsg += `\n...还有 ${sortedErrors.length - 5} 项问题，请查看下方详情`;
+      }
 
       Taro.showModal({
         title: '校验不通过',
         content: errorMsg,
         showCancel: false,
         confirmColor: '#F53F3F',
-        confirmText: '查看详情'
+        confirmText: '我知道了'
       });
       return;
     }
@@ -403,25 +408,17 @@ const HandoverPage: React.FC = () => {
                     </Text>
                   </View>
                   <View className={styles.errorsList}>
-                    {validationErrors.map((error, index) => {
-                      const point = error.pointId
-                        ? state.layoutPoints.find(p => p.id === error.pointId)
-                        : null;
-                      const probe = error.probeId
-                        ? state.probes.find(p => p.id === error.probeId)
-                        : null;
-                      return (
-                        <View key={index} className={styles.errorItem}>
-                          <View
-                            className={styles.errorTypeBadge}
-                            style={{ backgroundColor: `${getErrorTypeColor(error.type)}20}`, color: getErrorTypeColor(error.type)}
-                          >
-                            <Text className={styles.errorTypeText}>{getErrorTypeLabel(error.type)}</Text>
-                          </View>
-                          <Text className={styles.errorMessage}>{error.message}</Text>
+                    {validationErrors.map((error, index) => (
+                      <View key={index} className={styles.errorItem}>
+                        <View
+                          className={styles.errorTypeBadge}
+                          style={{ backgroundColor: `${getErrorTypeColor(error.type)}20}`, color: getErrorTypeColor(error.type)}}
+                        >
+                          <Text className={styles.errorTypeText}>{getErrorTypeLabel(error.type)}</Text>
                         </View>
-                      );
-                    })}
+                        <Text className={styles.errorMessage}>{error.message}</Text>
+                      </View>
+                    ))}
                   </View>
                   <View className={styles.errorsActions}>
                     <Button

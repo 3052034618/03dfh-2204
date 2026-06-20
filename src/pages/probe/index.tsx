@@ -4,11 +4,9 @@ import Taro, { usePullDownRefresh } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import { useAppContext } from '@/store/AppContext';
-import { probeList, getProbeByCode, getProbeById } from '@/data/probeMock';
+import { getProbeByCode, getProbeById } from '@/data/probeMock';
 import ProbeCard from '@/components/ProbeCard';
-import StatusBadge from '@/components/StatusBadge';
-import { Probe, LayoutPoint, ProbeBinding } from '@/types';
-import { validateBindings } from '@/utils/validator';
+import { Probe, ProbeBinding } from '@/types';
 
 const ProbePage: React.FC = () => {
   const { state, dispatch } = useAppContext();

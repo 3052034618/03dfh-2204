@@ -63,19 +63,23 @@ export const validateBindings = (
 
   bindings.forEach(b => {
     const probe = probes.find(p => p.id === b.probeId);
+    const point = points.find(p => p.id === b.pointId);
+    const pointName = point?.name || b.pointId;
     if (probe) {
       if (probe.battery < 20) {
         errors.push({
           type: 'low-battery',
           probeId: probe.id,
-          message: `探头【${probe.code}】电量过低（${probe.battery}%），建议更换`
+          pointId: b.pointId,
+          message: `【${pointName}】探头【${probe.code}】电量过低（${probe.battery}%），建议更换`
         });
       }
       if (probe.status === 'offline') {
         errors.push({
           type: 'offline',
           probeId: probe.id,
-          message: `探头【${probe.code}】当前离线，请检查设备`
+          pointId: b.pointId,
+          message: `【${pointName}】探头【${probe.code}】当前离线，请检查设备`
         });
       }
     }
